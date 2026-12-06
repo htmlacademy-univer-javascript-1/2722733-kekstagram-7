@@ -47,6 +47,10 @@ function closeForm () {
   form.reset();
   fileInput.value = '';
   pristine.reset();
+  [fileInput, hashtags, description].forEach((field) => {
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
+  });
 }
 
 function onDocumentKeydown (evt) {
