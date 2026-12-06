@@ -21,7 +21,7 @@ const createCommentElement = (comment) => {
 
   const text = document.createElement('p');
   text.classList.add('social__text');
-  text.textContent = comment.text;
+  text.textContent = comment.message;
 
   li.appendChild(img);
   li.appendChild(text);
@@ -30,7 +30,7 @@ const createCommentElement = (comment) => {
 };
 
 const renderComments = (comments) => {
-  socialComments.innerHTML = '';
+  socialComments.textContent = '';
   const fragment = document.createDocumentFragment();
   comments.forEach((comment) => {
     fragment.appendChild(createCommentElement(comment));
@@ -65,10 +65,7 @@ function openBigPicture (picture) {
   commentsCount.textContent = picture.comments.length;
   socialCaption.textContent = picture.description;
 
-  renderComments(picture.comments.map((comment) => ({
-    ...comment,
-    avatar: picture.avatar,
-  })));
+  renderComments(picture.comments);
 
   commentCount.classList.add('hidden');
   commentsLoader.classList.add('hidden');
