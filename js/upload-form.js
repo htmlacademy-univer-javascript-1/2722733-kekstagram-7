@@ -1,3 +1,5 @@
+import { resetImageEditor } from './image-editor.js';
+
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
 const HASHTAG_PATTERN = /^#[\p{L}\p{N}]{1,19}$/u;
@@ -45,6 +47,7 @@ function closeForm () {
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
   form.reset();
+  resetImageEditor();
   fileInput.value = '';
   pristine.reset();
   [fileInput, hashtags, description].forEach((field) => {
