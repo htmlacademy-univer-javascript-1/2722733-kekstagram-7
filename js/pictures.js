@@ -1,4 +1,18 @@
-import { getData } from './data.js';
+import { PICTURES_COUNT, getData } from './data.js';
+
+const AVATAR_COUNT = 6;
+const COMMENTS_COUNT_MAX = 30;
+
+const createPictures = (count) => getData().slice(0, count).map((picture) => ({
+  ...picture,
+  url: `photos/${picture.id}.jpg`,
+  comments: picture.comments.map((comment, index) => ({
+    id: (picture.id - 1) * COMMENTS_COUNT_MAX + index + 1,
+    name: comment.name,
+    avatar: `img/avatar-${index % AVATAR_COUNT + 1}.svg`,
+    message: comment.text,
+  })),
+}));
 
 const createPictureElement = (picture) => {
   const template = document.querySelector('#picture').content.cloneNode(true);
@@ -13,15 +27,20 @@ const createPictureElement = (picture) => {
   return element;
 };
 
-const renderPictures = (pictures) => {
+const renderPictures = (pictures, onPictureClick) => {
   const container = document.querySelector('.pictures');
   const fragment = document.createDocumentFragment();
 
   pictures.forEach((picture) => {
-    fragment.appendChild(createPictureElement(picture));
+    const element = createPictureElement(picture);
+    element.addEventListener('click', (evt) => {
+      evt.preventDefault();
+      onPictureClick(picture);
+    });
+    fragment.appendChild(element);
   });
 
   container.appendChild(fragment);
 };
 
-renderPictures(getData());
+export { PICTURES_COUNT, createPictures, createPictureElement, renderPictures };
