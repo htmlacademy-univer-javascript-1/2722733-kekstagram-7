@@ -1,73 +1,28 @@
-const PICTURES_COUNT = 25;
+import { descriptions } from './data.js';
+import { getRandomInt, getRandomItem, createComment } from './utils.js';
 
-const SCALE_MIN = 0.2;
-const SCALE_MAX = 1;
-const ANGLE_MIN = -35;
-const ANGLE_MAX = 35;
+const PICTURES_COUNT = 25;
 
 const COMMENTS_COUNT_MIN = 0;
 const COMMENTS_COUNT_MAX = 30;
 const LIKES_COUNT_MIN = 15;
 const LIKES_COUNT_MAX = 240;
 
-const URL_PHOTO_BASE = 'https://26.objects.htmlacademy.pro/static/';
-const URL_AVATAR_BASE = 'https://26.objects.htmlacademy.pro/static/avatar/';
-
-const DESCRIPTIONS = [
-  'Солнце садится над морем',
-  'Горная тропа утром',
-  'Верный друг и лучшие кадры',
-  'Кофе и круассан',
-  'Ночной город',
-  'Прогулка в лесу',
-  'Яркие краски заката',
-  'Старые улочки города',
-  'Пикник на берегу',
-  'Первый снег',
-];
-
-const NAMES = [
-  'Мария', 'Дмитрий', 'Алексей', 'Анна', 'Сергей',
-  'Ольга', 'Иван', 'Наталья', 'Пётр', 'Екатерина',
-];
-
-const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-
-const getRandomArrayElement = (items) => items[getRandomInt(0, items.length - 1)];
-
-const getRandomText = () => {
-  const words = ['Круто!', 'Отличный кадр', 'Супер', 'Нравится', 'Прекрасно', 'Вау'];
-  const length = getRandomInt(1, 5);
-  const result = [];
-  for (let i = 0; i < length; i++) {
-    result.push(getRandomArrayElement(words));
-  }
-  return result.join(' ');
-};
-
-const createComments = () => {
+const createComments = (pictureId) => {
   const count = getRandomInt(COMMENTS_COUNT_MIN, COMMENTS_COUNT_MAX);
   const comments = [];
   for (let i = 0; i < count; i++) {
-    comments.push({
-      id: getRandomInt(1, 100000),
-      name: getRandomArrayElement(NAMES),
-      text: getRandomText(),
-    });
+    comments.push(createComment((pictureId - 1) * COMMENTS_COUNT_MAX + i + 1));
   }
   return comments;
 };
 
 const createPicture = (id) => ({
   id,
-  url: `${URL_PHOTO_BASE}photos/${getRandomInt(1, 25)}.jpeg`,
-  description: getRandomArrayElement(DESCRIPTIONS),
+  url: `photos/${id}.jpg`,
+  description: getRandomItem(descriptions),
   likes: getRandomInt(LIKES_COUNT_MIN, LIKES_COUNT_MAX),
-  comments: createComments(),
-  scale: getRandomInt(SCALE_MIN * 100, SCALE_MAX * 100) / 100,
-  angle: getRandomInt(ANGLE_MIN, ANGLE_MAX),
-  avatar: `${URL_AVATAR_BASE}${getRandomInt(1, 6)}.jpeg`,
-  name: getRandomArrayElement(NAMES),
+  comments: createComments(id),
 });
 
 const createPictures = (count) => {
@@ -102,7 +57,8 @@ const renderPictures = (pictures, onPictureClick) => {
 
   pictures.forEach((picture) => {
     const element = createPictureElement(picture);
-    element.addEventListener('click', () => {
+    element.addEventListener('click', (evt) => {
+      evt.preventDefault();
       onPictureClick(picture);
     });
     fragment.appendChild(element);
