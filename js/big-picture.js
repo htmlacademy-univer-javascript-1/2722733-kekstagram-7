@@ -26,16 +26,12 @@ const createCommentElement = (comment) => {
 
   const text = document.createElement('p');
   text.classList.add('social__text');
-  text.textContent = comment.text;
+  text.textContent = comment.message;
 
   li.appendChild(img);
   li.appendChild(text);
 
   return li;
-};
-
-const updateCommentCount = () => {
-  commentCount.textContent = `${shownComments} из ${currentComments.length} комментариев`;
 };
 
 const renderNextComments = () => {
@@ -48,13 +44,9 @@ const renderNextComments = () => {
 
   socialComments.appendChild(fragment);
   shownComments += nextComments.length;
-  updateCommentCount();
-
-  if (shownComments >= currentComments.length) {
-    commentsLoader.classList.add('hidden');
-  } else {
-    commentsLoader.classList.remove('hidden');
-  }
+  commentCount.firstChild.textContent = `${shownComments} из `;
+  commentsCount.textContent = currentComments.length;
+  commentsLoader.classList.toggle('hidden', shownComments >= currentComments.length);
 };
 
 const onCommentsLoaderClick = () => {
@@ -86,19 +78,13 @@ function openBigPicture (picture) {
   bigPictureImg.src = picture.url;
   bigPictureImg.alt = picture.description;
   likesCount.textContent = picture.likes;
-  commentsCount.textContent = picture.comments.length;
   socialCaption.textContent = picture.description;
 
-  currentComments = picture.comments.map((comment) => ({
-    ...comment,
-    avatar: picture.avatar,
-  }));
+  currentComments = picture.comments;
   shownComments = 0;
-  socialComments.innerHTML = '';
+  socialComments.textContent = '';
 
   commentCount.classList.remove('hidden');
-  commentsLoader.classList.remove('hidden');
-
   renderNextComments();
 
   commentsLoader.addEventListener('click', onCommentsLoaderClick);
