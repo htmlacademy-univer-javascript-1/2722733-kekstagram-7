@@ -1,4 +1,6 @@
 import { resetImageEditor } from './image-editor.js';
+import { sendPicture } from './api.js';
+import { showUploadMessage } from './messages.js';
 
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
@@ -8,8 +10,10 @@ const form = document.querySelector('.img-upload__form');
 const fileInput = form.querySelector('.img-upload__input');
 const overlay = form.querySelector('.img-upload__overlay');
 const cancelButton = form.querySelector('.img-upload__cancel');
+const submitButton = form.querySelector('.img-upload__submit');
 const hashtags = form.querySelector('.text__hashtags');
 const description = form.querySelector('.text__description');
+let isSubmitting = false;
 
 const pristine = new window.Pristine(form, {
   classTo: 'img-upload__field-wrapper',
@@ -57,7 +61,7 @@ function closeForm () {
 }
 
 function onDocumentKeydown (evt) {
-  if (evt.key === 'Escape' && evt.target !== hashtags && evt.target !== description) {
+  if (evt.key === 'Escape' && !evt.defaultPrevented && !isSubmitting && evt.target !== hashtags && evt.target !== description) {
     evt.preventDefault();
     closeForm();
   }
@@ -77,8 +81,27 @@ fileInput.addEventListener('change', () => {
 
 cancelButton.addEventListener('click', closeForm);
 
-form.addEventListener('submit', (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+form.addEventListener('submit', async (evt) => {
+  evt.preventDefault();
+  if (isSubmitting || !pristine.validate()) {
+    return;
+  }
+
+  const data = new FormData(form);
+  isSubmitting = true;
+  submitButton.disabled = true;
+  cancelButton.disabled = true;
+
+  const wasSent = await sendPicture(data).then(() => true, () => false);
+  isSubmitting = false;
+  submitButton.disabled = false;
+  cancelButton.disabled = false;
+  if (wasSent) {
+    closeForm();
+    fileInput.focus();
+    showUploadMessage('success');
+  } else {
+    submitButton.focus();
+    showUploadMessage('error');
   }
 });

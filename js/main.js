@@ -1,6 +1,9 @@
-import { PICTURES_COUNT, createPictures, renderPictures } from './pictures.js';
+import { getPictures } from './api.js';
+import { renderPictures } from './pictures.js';
 import { openBigPicture } from './big-picture.js';
+import { showGalleryError } from './messages.js';
 import './upload-form.js';
 
-const pictures = createPictures(PICTURES_COUNT);
-renderPictures(pictures, openBigPicture);
+getPictures()
+  .then((pictures) => renderPictures(pictures, openBigPicture))
+  .catch(showGalleryError);
