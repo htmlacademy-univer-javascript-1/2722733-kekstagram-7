@@ -24,6 +24,7 @@ const renderPictures = (pictures, onPictureClick) => {
     fragment.appendChild(element);
   });
 
+  container.querySelectorAll('.picture').forEach((picture) => picture.remove());
   container.appendChild(fragment);
 };
 
