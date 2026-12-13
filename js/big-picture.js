@@ -7,6 +7,7 @@ const commentsCount = bigPicture.querySelector('.comments-count');
 const socialComments = bigPicture.querySelector('.social__comments');
 const socialCaption = bigPicture.querySelector('.social__caption');
 const commentCount = bigPicture.querySelector('.social__comment-count');
+const shownCount = bigPicture.querySelector('.social__comment-shown-count');
 const commentsLoader = bigPicture.querySelector('.comments-loader');
 const closeButton = bigPicture.querySelector('.big-picture__cancel');
 
@@ -44,7 +45,7 @@ const renderNextComments = () => {
 
   socialComments.appendChild(fragment);
   shownComments += nextComments.length;
-  commentCount.firstChild.textContent = `${shownComments} из `;
+  shownCount.textContent = shownComments;
   commentsCount.textContent = currentComments.length;
   commentsLoader.classList.toggle('hidden', shownComments >= currentComments.length);
 };
