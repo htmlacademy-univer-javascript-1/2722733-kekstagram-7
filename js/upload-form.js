@@ -1,10 +1,17 @@
-import { resetImageEditor } from './image-editor.js';
+import { addImageEditorListeners, removeImageEditorListeners, resetImageEditor } from './image-editor.js';
 import { sendPicture } from './api.js';
 import { showUploadMessage } from './messages.js';
+import { hideModal, isEscapeKey, showModal } from './modal.js';
 
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
 const HASHTAG_PATTERN = /^#[\p{L}\p{N}]{1,19}$/u;
+const HASHTAG_ERRORS = {
+  format: 'Хэш-тег должен начинаться с # и содержать от 1 до 19 букв или цифр',
+  count: 'Можно указать не более пяти хэш-тегов',
+  duplicate: 'Хэш-теги не должны повторяться',
+};
+const DESCRIPTION_ERROR = 'Комментарий не должен превышать 140 символов';
 
 const form = document.querySelector('.img-upload__form');
 const fileInput = form.querySelector('.img-upload__input');
@@ -14,10 +21,11 @@ const effectPreviews = overlay.querySelectorAll('.effects__preview');
 const defaultImage = imagePreview.getAttribute('src');
 const cancelButton = form.querySelector('.img-upload__cancel');
 const submitButton = form.querySelector('.img-upload__submit');
-const hashtags = form.querySelector('.text__hashtags');
-const description = form.querySelector('.text__description');
-let isSubmitting = false;
+const hashtagsInput = form.querySelector('.text__hashtags');
+const descriptionInput = form.querySelector('.text__description');
 let previewUrl;
+let submissionController;
+let hashtagError = '';
 
 const pristine = new window.Pristine(form, {
   classTo: 'img-upload__field-wrapper',
@@ -28,36 +36,44 @@ const pristine = new window.Pristine(form, {
   errorTextClass: 'img-upload__field-error',
 }, false);
 
-const getHashtags = (value) => value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+const getHashtagError = (value) => {
+  const hashtags = value.match(/\S+/g) || [];
+  if (hashtags.length > MAX_HASHTAGS) {
+    return HASHTAG_ERRORS.count;
+  }
 
-const isValidHashtagFormat = (value) => getHashtags(value).every((tag) => HASHTAG_PATTERN.test(tag));
+  const uniqueHashtags = new Set();
+  for (const hashtag of hashtags) {
+    if (!HASHTAG_PATTERN.test(hashtag)) {
+      return HASHTAG_ERRORS.format;
+    }
 
-const hasValidHashtagCount = (value) => getHashtags(value).length <= MAX_HASHTAGS;
+    const normalizedHashtag = hashtag.toLowerCase();
+    if (uniqueHashtags.has(normalizedHashtag)) {
+      return HASHTAG_ERRORS.duplicate;
+    }
+    uniqueHashtags.add(normalizedHashtag);
+  }
 
-const hasUniqueHashtags = (value) => {
-  const tags = getHashtags(value);
-  return new Set(tags).size === tags.length;
+  return '';
 };
 
-const isValidDescription = (value) => value.length <= MAX_COMMENT_LENGTH;
+const validateHashtags = (value) => {
+  hashtagError = getHashtagError(value);
+  return !hashtagError;
+};
 
-pristine.addValidator(hashtags, isValidHashtagFormat,
-  'Хэш-тег должен начинаться с # и содержать от 1 до 19 букв или цифр', 3, true);
-pristine.addValidator(hashtags, hasValidHashtagCount,
-  'Можно указать не более пяти хэш-тегов', 2, true);
-pristine.addValidator(hashtags, hasUniqueHashtags,
-  'Хэш-теги не должны повторяться', 1, true);
-pristine.addValidator(description, isValidDescription,
-  'Комментарий не должен превышать 140 символов', 1, true);
+const hasValidDescriptionLength = (value) => Array.from(value).length <= MAX_COMMENT_LENGTH;
+const onTextInput = (evt) => pristine.validate(evt.currentTarget);
+const validationInputs = [fileInput, hashtagsInput, descriptionInput];
 
-[hashtags, description].forEach((field) => {
-  field.addEventListener('input', () => pristine.validate(field));
-});
+pristine.addValidator(hashtagsInput, validateHashtags, () => hashtagError);
+pristine.addValidator(descriptionInput, hasValidDescriptionLength, DESCRIPTION_ERROR);
 
 const resetPreview = () => {
   if (previewUrl) {
     imagePreview.src = defaultImage;
-    effectPreviews.forEach((preview) => preview.style.removeProperty('background-image'));
+    effectPreviews.forEach((effectPreview) => effectPreview.style.removeProperty('background-image'));
     URL.revokeObjectURL(previewUrl);
     previewUrl = undefined;
   }
@@ -67,70 +83,96 @@ const showPreview = (file) => {
   resetPreview();
   previewUrl = URL.createObjectURL(file);
   imagePreview.src = previewUrl;
-  effectPreviews.forEach((preview) => {
-    preview.style.backgroundImage = `url("${previewUrl}")`;
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.backgroundImage = `url("${previewUrl}")`;
+  });
+};
+
+const resetForm = () => {
+  form.reset();
+  resetImageEditor();
+  resetPreview();
+  pristine.reset();
+  validationInputs.forEach((input) => {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
   });
 };
 
 function closeForm () {
-  overlay.classList.add('hidden');
-  document.body.classList.remove('modal-open');
+  if (submissionController) {
+    submissionController.abort();
+  }
+  submissionController = undefined;
+  submitButton.disabled = false;
+  hideModal(overlay);
+  removeImageEditorListeners();
   document.removeEventListener('keydown', onDocumentKeydown);
-  form.reset();
-  resetImageEditor();
-  resetPreview();
-  fileInput.value = '';
-  pristine.reset();
-  [fileInput, hashtags, description].forEach((field) => {
-    field.removeAttribute('aria-invalid');
-    field.removeAttribute('aria-describedby');
-  });
+  cancelButton.removeEventListener('click', onCancelButtonClick);
+  form.removeEventListener('submit', onFormSubmit);
+  hashtagsInput.removeEventListener('input', onTextInput);
+  descriptionInput.removeEventListener('input', onTextInput);
+  resetForm();
+  fileInput.focus();
 }
 
 function onDocumentKeydown (evt) {
-  if (evt.key === 'Escape' && !evt.defaultPrevented && !isSubmitting && evt.target !== hashtags && evt.target !== description) {
+  if (isEscapeKey(evt) && evt.target !== hashtagsInput && evt.target !== descriptionInput) {
     evt.preventDefault();
     closeForm();
   }
 }
 
-const openForm = () => {
-  overlay.classList.remove('hidden');
-  document.body.classList.add('modal-open');
-  document.addEventListener('keydown', onDocumentKeydown);
-};
+function onCancelButtonClick () {
+  closeForm();
+}
 
-fileInput.addEventListener('change', () => {
-  const [file] = fileInput.files;
-  if (file) {
-    showPreview(file);
-    openForm();
-  }
-});
-
-cancelButton.addEventListener('click', closeForm);
-
-form.addEventListener('submit', async (evt) => {
+async function onFormSubmit (evt) {
   evt.preventDefault();
-  if (isSubmitting || !pristine.validate()) {
+  if (submissionController || !pristine.validate()) {
     return;
   }
 
-  const data = new FormData(form);
-  isSubmitting = true;
+  const formData = new FormData(form);
+  const controller = new AbortController();
+  submissionController = controller;
   submitButton.disabled = true;
-  cancelButton.disabled = true;
 
-  const wasSent = await sendPicture(data).then(() => true, () => false);
-  isSubmitting = false;
+  const success = await sendPicture(formData, controller.signal).then(() => true, () => false);
+  if (submissionController !== controller) {
+    return;
+  }
+
+  submissionController = undefined;
   submitButton.disabled = false;
-  cancelButton.disabled = false;
-  if (wasSent) {
+  if (success) {
     closeForm();
-    fileInput.focus();
     showUploadMessage('success');
   } else {
     submitButton.focus();
     showUploadMessage('error');
   }
-});
+}
+
+const openForm = () => {
+  showModal(overlay);
+  addImageEditorListeners();
+  document.addEventListener('keydown', onDocumentKeydown);
+  cancelButton.addEventListener('click', onCancelButtonClick);
+  form.addEventListener('submit', onFormSubmit);
+  hashtagsInput.addEventListener('input', onTextInput);
+  descriptionInput.addEventListener('input', onTextInput);
+  cancelButton.focus();
+};
+
+const onFileChange = () => {
+  const [file] = fileInput.files;
+  if (file) {
+    showPreview(file);
+    if (overlay.classList.contains('hidden')) {
+      openForm();
+    }
+  }
+};
+
+fileInput.addEventListener('change', onFileChange);
