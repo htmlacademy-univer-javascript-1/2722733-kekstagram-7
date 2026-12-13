@@ -26,7 +26,7 @@ const pristine = new window.Pristine(form, {
   errorTextParent: 'img-upload__field-wrapper',
   errorTextTag: 'div',
   errorTextClass: 'img-upload__field-error',
-});
+}, false);
 
 const getHashtags = (value) => value.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
@@ -49,6 +49,10 @@ pristine.addValidator(hashtags, hasUniqueHashtags,
   'Хэш-теги не должны повторяться', 1, true);
 pristine.addValidator(description, isValidDescription,
   'Комментарий не должен превышать 140 символов', 1, true);
+
+[hashtags, description].forEach((field) => {
+  field.addEventListener('input', () => pristine.validate(field));
+});
 
 const resetPreview = () => {
   if (previewUrl) {
