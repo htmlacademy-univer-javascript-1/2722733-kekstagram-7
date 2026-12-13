@@ -1,14 +1,20 @@
+import { isEscapeKey } from './modal.js';
+
+const picturesContainer = document.querySelector('.pictures');
+const errorTemplate = document.querySelector('#error').content.firstElementChild;
+const successTemplate = document.querySelector('#success').content.firstElementChild;
+const uploadTemplates = { error: errorTemplate, success: successTemplate };
+
 const showGalleryError = () => {
   const message = document.createElement('p');
   message.classList.add('data-error', 'gallery-error');
   message.setAttribute('role', 'alert');
   message.textContent = 'Не удалось загрузить фотографии. Обновите страницу, чтобы попробовать снова.';
-  document.querySelector('.pictures').append(message);
+  picturesContainer.append(message);
 };
 
 const showUploadMessage = (type) => {
-  const template = document.querySelector(`#${type}`);
-  const message = template.content.firstElementChild.cloneNode(true);
+  const message = uploadTemplates[type].cloneNode(true);
   const button = message.querySelector(`.${type}__button`);
   const title = message.querySelector(`.${type}__title`);
   const previousFocus = document.activeElement;
@@ -26,7 +32,7 @@ const showUploadMessage = (type) => {
   };
 
   function onKeydown (evt) {
-    if (evt.key === 'Escape') {
+    if (isEscapeKey(evt)) {
       evt.preventDefault();
       evt.stopPropagation();
       close();
@@ -37,11 +43,12 @@ const showUploadMessage = (type) => {
     }
   }
 
-  message.addEventListener('click', (evt) => {
+  const onMessageClick = (evt) => {
     if (evt.target === message || evt.target === button) {
       close();
     }
-  });
+  };
+  message.addEventListener('click', onMessageClick);
   document.addEventListener('keydown', onKeydown, true);
   document.body.append(message);
   button.focus();
