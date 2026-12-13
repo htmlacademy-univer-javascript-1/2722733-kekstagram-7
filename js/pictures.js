@@ -1,9 +1,12 @@
-const createPictureElement = (picture) => {
-  const template = document.querySelector('#picture').content.cloneNode(true);
-  const element = template.querySelector('.picture');
+const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
+const picturesContainer = document.querySelector('.pictures');
 
-  element.querySelector('.picture__img').src = picture.url;
-  element.querySelector('.picture__img').alt = picture.description;
+const createPictureElement = (picture) => {
+  const element = pictureTemplate.cloneNode(true);
+  const image = element.querySelector('.picture__img');
+
+  image.src = picture.url;
+  image.alt = picture.description;
   element.querySelector('.picture__likes').textContent = picture.likes;
   element.querySelector('.picture__comments').textContent = picture.comments.length;
   element.dataset.id = picture.id;
@@ -12,20 +15,20 @@ const createPictureElement = (picture) => {
 };
 
 const renderPictures = (pictures, onPictureClick) => {
-  const container = document.querySelector('.pictures');
   const fragment = document.createDocumentFragment();
 
   pictures.forEach((picture) => {
     const element = createPictureElement(picture);
-    element.addEventListener('click', (evt) => {
+    const onThumbnailClick = (evt) => {
       evt.preventDefault();
       onPictureClick(picture);
-    });
-    fragment.appendChild(element);
+    };
+    element.addEventListener('click', onThumbnailClick);
+    fragment.append(element);
   });
 
-  container.querySelectorAll('.picture').forEach((picture) => picture.remove());
-  container.appendChild(fragment);
+  picturesContainer.querySelectorAll('.picture').forEach((picture) => picture.remove());
+  picturesContainer.append(fragment);
 };
 
 export { renderPictures };
