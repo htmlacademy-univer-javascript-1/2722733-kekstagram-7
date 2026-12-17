@@ -23,6 +23,7 @@ const cancelButton = form.querySelector('.img-upload__cancel');
 const submitButton = form.querySelector('.img-upload__submit');
 const hashtagsInput = form.querySelector('.text__hashtags');
 const descriptionInput = form.querySelector('.text__description');
+const validationInputs = [fileInput, hashtagsInput, descriptionInput];
 let previewUrl;
 let submissionController;
 let hashtagError = '';
@@ -64,11 +65,26 @@ const validateHashtags = (value) => {
 };
 
 const hasValidDescriptionLength = (value) => Array.from(value).length <= MAX_COMMENT_LENGTH;
-const onTextInput = (evt) => pristine.validate(evt.currentTarget);
-const validationInputs = [fileInput, hashtagsInput, descriptionInput];
 
 pristine.addValidator(hashtagsInput, validateHashtags, () => hashtagError);
 pristine.addValidator(descriptionInput, hasValidDescriptionLength, DESCRIPTION_ERROR);
+
+const resetValidation = () => {
+  pristine.reset();
+  validationInputs.forEach((input) => {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  });
+};
+
+const validateForm = () => {
+  resetValidation();
+  // Сначала проверяем значения, чтобы Pristine добавлял сообщения только для полей с ошибками.
+  const invalidInputs = validationInputs.filter((input) => !pristine.validate(input, true));
+  return invalidInputs.length === 0 || pristine.validate(invalidInputs);
+};
+
+const onTextInput = () => validateForm();
 
 const resetPreview = () => {
   if (previewUrl) {
@@ -92,11 +108,7 @@ const resetForm = () => {
   form.reset();
   resetImageEditor();
   resetPreview();
-  pristine.reset();
-  validationInputs.forEach((input) => {
-    input.removeAttribute('aria-invalid');
-    input.removeAttribute('aria-describedby');
-  });
+  resetValidation();
 };
 
 function closeForm () {
@@ -129,7 +141,7 @@ function onCancelButtonClick () {
 
 async function onFormSubmit (evt) {
   evt.preventDefault();
-  if (submissionController || !pristine.validate()) {
+  if (submissionController || !validateForm()) {
     return;
   }
 
