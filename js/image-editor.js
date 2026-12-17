@@ -41,13 +41,12 @@ window.noUiSlider.create(slider, {
   connect: 'lower',
 });
 
-const onSliderUpdate = (values) => {
+const onSliderUpdate = ([value]) => {
   if (currentEffect === ORIGINAL_EFFECT) {
     return;
   }
   const effect = EFFECTS[currentEffect];
-  const value = Number(values[0]);
-  effectValue.value = String(value);
+  effectValue.value = value;
   preview.style.filter = `${effect.filter}(${value}${effect.unit})`;
 };
 
