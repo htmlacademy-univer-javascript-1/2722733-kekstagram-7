@@ -9,11 +9,15 @@ const HASHTAG_PATTERN = /^#[\p{L}\p{N}]{1,19}$/u;
 const form = document.querySelector('.img-upload__form');
 const fileInput = form.querySelector('.img-upload__input');
 const overlay = form.querySelector('.img-upload__overlay');
+const imagePreview = overlay.querySelector('.img-upload__preview img');
+const effectPreviews = overlay.querySelectorAll('.effects__preview');
+const defaultImage = imagePreview.getAttribute('src');
 const cancelButton = form.querySelector('.img-upload__cancel');
 const submitButton = form.querySelector('.img-upload__submit');
 const hashtags = form.querySelector('.text__hashtags');
 const description = form.querySelector('.text__description');
 let isSubmitting = false;
+let previewUrl;
 
 const pristine = new window.Pristine(form, {
   classTo: 'img-upload__field-wrapper',
@@ -46,12 +50,31 @@ pristine.addValidator(hashtags, hasUniqueHashtags,
 pristine.addValidator(description, isValidDescription,
   'Комментарий не должен превышать 140 символов', 1, true);
 
+const resetPreview = () => {
+  if (previewUrl) {
+    imagePreview.src = defaultImage;
+    effectPreviews.forEach((preview) => preview.style.removeProperty('background-image'));
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = undefined;
+  }
+};
+
+const showPreview = (file) => {
+  resetPreview();
+  previewUrl = URL.createObjectURL(file);
+  imagePreview.src = previewUrl;
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = `url("${previewUrl}")`;
+  });
+};
+
 function closeForm () {
   overlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
   form.reset();
   resetImageEditor();
+  resetPreview();
   fileInput.value = '';
   pristine.reset();
   [fileInput, hashtags, description].forEach((field) => {
@@ -74,7 +97,9 @@ const openForm = () => {
 };
 
 fileInput.addEventListener('change', () => {
-  if (fileInput.files.length > 0) {
+  const [file] = fileInput.files;
+  if (file) {
+    showPreview(file);
     openForm();
   }
 });
