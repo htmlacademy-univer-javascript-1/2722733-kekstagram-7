@@ -1,24 +1,12 @@
-export const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const getRandomInteger = (minimum, maximum) => Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
 
-export const getRandomItem = (array) => array[getRandomInt(0, array.length - 1)];
-
-export function debounce (callback, timeoutDelay = 500) {
+const debounce = (callback, timeoutDelay) => {
   let timeoutId;
 
-  return function (...args) {
+  return (...args) => {
     clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => callback.apply(this, args), timeoutDelay);
+    timeoutId = setTimeout(callback, timeoutDelay, ...args);
   };
-}
+};
 
-export function throttle (callback, delayBetweenFrames) {
-  let lastTime = -Infinity;
-
-  return function (...args) {
-    const now = Date.now();
-    if (now - lastTime >= delayBetweenFrames) {
-      lastTime = now;
-      callback.apply(this, args);
-    }
-  };
-}
+export { debounce, getRandomInteger };

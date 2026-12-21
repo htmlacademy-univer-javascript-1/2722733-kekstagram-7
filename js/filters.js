@@ -1,4 +1,4 @@
-import { debounce, getRandomInt } from './utils.js';
+import { debounce, getRandomInteger } from './utils.js';
 
 const RANDOM_PICTURE_COUNT = 10;
 const RENDER_DELAY = 500;
@@ -12,7 +12,7 @@ const getRandomPictures = (pictures) => {
   const count = Math.min(RANDOM_PICTURE_COUNT, shuffled.length);
 
   for (let index = 0; index < count; index++) {
-    const randomIndex = getRandomInt(index, shuffled.length - 1);
+    const randomIndex = getRandomInteger(index, shuffled.length - 1);
     [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
   }
 
@@ -22,19 +22,19 @@ const getRandomPictures = (pictures) => {
 const getDiscussedPictures = (pictures) => pictures.slice()
   .sort((first, second) => second.comments.length - first.comments.length);
 
-const filterPictures = {
-  'filter-default': (pictures) => pictures,
-  'filter-random': getRandomPictures,
-  'filter-discussed': getDiscussedPictures,
-};
-
-const initFilters = (pictures, render) => {
-  const renderFilteredPictures = debounce((filter) => render(filterPictures[filter](pictures)), RENDER_DELAY);
+const initFilters = (pictures, renderPictures) => {
+  const discussedPictures = getDiscussedPictures(pictures);
+  const pictureLists = {
+    'filter-default': () => pictures,
+    'filter-random': () => getRandomPictures(pictures),
+    'filter-discussed': () => discussedPictures,
+  };
+  const renderFilteredPictures = debounce((filter) => renderPictures(pictureLists[filter]()), RENDER_DELAY);
   let activeButton = form.querySelector(`.${ACTIVE_BUTTON_CLASS}`);
 
-  form.addEventListener('click', (evt) => {
+  const onFilterClick = (evt) => {
     const button = evt.target.closest('.img-filters__button');
-    if (!button || !Object.prototype.hasOwnProperty.call(filterPictures, button.id)) {
+    if (!button) {
       return;
     }
 
@@ -42,8 +42,9 @@ const initFilters = (pictures, render) => {
     activeButton = button;
     activeButton.classList.add(ACTIVE_BUTTON_CLASS);
     renderFilteredPictures(button.id);
-  });
+  };
 
+  form.addEventListener('click', onFilterClick);
   filters.classList.remove('img-filters--inactive');
 };
 
