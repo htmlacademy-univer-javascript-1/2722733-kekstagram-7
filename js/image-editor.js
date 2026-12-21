@@ -12,13 +12,14 @@ const EFFECTS = {
   heat: { filter: 'brightness', min: 1, max: 3, step: 0.1, unit: '' },
 };
 
-const preview = document.querySelector('.img-upload__preview img');
-const scaleValue = document.querySelector('.scale__control--value');
-const smallerButton = document.querySelector('.scale__control--smaller');
-const biggerButton = document.querySelector('.scale__control--bigger');
-const effects = document.querySelector('.img-upload__effects');
+const form = document.querySelector('.img-upload__form');
+const preview = form.querySelector('.img-upload__preview img');
+const scaleValue = form.querySelector('.scale__control--value');
+const smallerButton = form.querySelector('.scale__control--smaller');
+const biggerButton = form.querySelector('.scale__control--bigger');
+const effects = form.querySelector('.img-upload__effects');
 const original = effects.querySelector('#effect-none');
-const effectLevel = document.querySelector('.img-upload__effect-level');
+const effectLevel = form.querySelector('.img-upload__effect-level');
 const effectValue = effectLevel.querySelector('.effect-level__value');
 const slider = effectLevel.querySelector('.effect-level__slider');
 
@@ -96,4 +97,4 @@ const resetImageEditor = () => {
 
 resetImageEditor();
 
-export { addImageEditorListeners, removeImageEditorListeners, resetImageEditor };
+export { form, preview, addImageEditorListeners, removeImageEditorListeners, resetImageEditor };
