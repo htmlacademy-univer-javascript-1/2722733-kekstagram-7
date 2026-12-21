@@ -1,6 +1,6 @@
 import { isEscapeKey } from './modal.js';
+import { picturesContainer } from './pictures.js';
 
-const picturesContainer = document.querySelector('.pictures');
 const errorTemplate = document.querySelector('#error').content.firstElementChild;
 const successTemplate = document.querySelector('#success').content.firstElementChild;
 const uploadTemplates = { error: errorTemplate, success: successTemplate };
