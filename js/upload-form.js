@@ -110,6 +110,7 @@ const showPreview = (file) => {
 
 const resetForm = () => {
   form.reset();
+  fileInput.value = '';
   resetImageEditor();
   resetPreview();
   resetValidation();
