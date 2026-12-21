@@ -1,4 +1,10 @@
-import { addImageEditorListeners, removeImageEditorListeners, resetImageEditor } from './image-editor.js';
+import {
+  form,
+  preview as imagePreview,
+  addImageEditorListeners,
+  removeImageEditorListeners,
+  resetImageEditor,
+} from './image-editor.js';
 import { sendPicture } from './api.js';
 import { showUploadMessage } from './messages.js';
 import { hideModal, isEscapeKey, showModal } from './modal.js';
@@ -13,10 +19,8 @@ const HASHTAG_ERRORS = {
 };
 const DESCRIPTION_ERROR = 'Комментарий не должен превышать 140 символов';
 
-const form = document.querySelector('.img-upload__form');
 const fileInput = form.querySelector('.img-upload__input');
 const overlay = form.querySelector('.img-upload__overlay');
-const imagePreview = overlay.querySelector('.img-upload__preview img');
 const effectPreviews = overlay.querySelectorAll('.effects__preview');
 const defaultImage = imagePreview.getAttribute('src');
 const cancelButton = form.querySelector('.img-upload__cancel');
