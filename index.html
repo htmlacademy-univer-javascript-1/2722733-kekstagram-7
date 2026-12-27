@@ -132,8 +132,7 @@
         </div>
       </section>
 
-      <!-- Здесь будут изображения других пользователей -->
-
+      <div class="pictures__list"></div>
     </section>
 
     <!-- Полноэкранный показ изображения -->
@@ -210,9 +209,9 @@
 
   <!-- Сообщение с ошибкой загрузки изображения -->
   <template id="error">
-    <section class="error">
+    <section class="error" role="dialog" aria-modal="true" aria-labelledby="error-title">
       <div class="error__inner">
-        <h2 class="error__title">Ошибка загрузки файла</h2>
+        <h2 class="error__title" id="error-title">Ошибка загрузки файла</h2>
         <button type="button" class="error__button">Загрузить другой файл</button>
       </div>
     </section>
@@ -220,9 +219,9 @@
 
   <!-- Сообщение об успешной загрузке изображения -->
   <template id="success">
-    <section class="success">
+    <section class="success" role="dialog" aria-modal="true" aria-labelledby="success-title">
       <div class="success__inner">
-        <h2 class="success__title">Изображение успешно загружено</h2>
+        <h2 class="success__title" id="success-title">Изображение успешно загружено</h2>
         <button type="button" class="success__button">Круто!</button>
       </div>
     </section>

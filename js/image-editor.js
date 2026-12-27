@@ -18,7 +18,6 @@ const scaleValue = form.querySelector('.scale__control--value');
 const smallerButton = form.querySelector('.scale__control--smaller');
 const biggerButton = form.querySelector('.scale__control--bigger');
 const effects = form.querySelector('.img-upload__effects');
-const original = effects.querySelector('#effect-none');
 const effectLevel = form.querySelector('.img-upload__effect-level');
 const effectValue = effectLevel.querySelector('.effect-level__value');
 const slider = effectLevel.querySelector('.effect-level__slider');
@@ -35,10 +34,14 @@ const setScale = (value) => {
 const onSmallerButtonClick = () => setScale(scale - SCALE_STEP);
 const onBiggerButtonClick = () => setScale(scale + SCALE_STEP);
 
+const getSliderOptions = ({ min, max, step }) => ({
+  range: { min, max },
+  start: max,
+  step,
+});
+
 window.noUiSlider.create(slider, {
-  range: { min: EFFECTS.chrome.min, max: EFFECTS.chrome.max },
-  start: EFFECTS.chrome.max,
-  step: EFFECTS.chrome.step,
+  ...getSliderOptions(EFFECTS.chrome),
   connect: 'lower',
 });
 
@@ -62,11 +65,7 @@ const setEffect = (name) => {
 
   const effect = EFFECTS[name];
   effectLevel.classList.remove('hidden');
-  slider.noUiSlider.updateOptions({
-    range: { min: effect.min, max: effect.max },
-    step: effect.step,
-    start: effect.max,
-  });
+  slider.noUiSlider.updateOptions(getSliderOptions(effect));
 };
 
 const onEffectsChange = (evt) => {
@@ -79,22 +78,16 @@ const addImageEditorListeners = () => {
   smallerButton.addEventListener('click', onSmallerButtonClick);
   biggerButton.addEventListener('click', onBiggerButtonClick);
   effects.addEventListener('change', onEffectsChange);
-  slider.noUiSlider.on('update.preview', onSliderUpdate);
-};
-
-const removeImageEditorListeners = () => {
-  smallerButton.removeEventListener('click', onSmallerButtonClick);
-  biggerButton.removeEventListener('click', onBiggerButtonClick);
-  effects.removeEventListener('change', onEffectsChange);
-  slider.noUiSlider.off('update.preview');
+  slider.noUiSlider.on('update', onSliderUpdate);
 };
 
 const resetImageEditor = () => {
+  smallerButton.removeEventListener('click', onSmallerButtonClick);
+  biggerButton.removeEventListener('click', onBiggerButtonClick);
+  effects.removeEventListener('change', onEffectsChange);
+  slider.noUiSlider.off('update');
   setScale(MAX_SCALE);
-  original.checked = true;
   setEffect(ORIGINAL_EFFECT);
 };
 
-resetImageEditor();
-
-export { form, preview, addImageEditorListeners, removeImageEditorListeners, resetImageEditor };
+export { form, preview, addImageEditorListeners, resetImageEditor };
