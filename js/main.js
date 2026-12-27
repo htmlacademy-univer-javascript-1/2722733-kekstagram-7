@@ -1,15 +1,15 @@
 import { getPictures } from './api.js';
-import { renderPictures } from './pictures.js';
+import { initGallery } from './pictures.js';
 import { openBigPicture } from './big-picture.js';
 import { showGalleryError } from './messages.js';
 import { initFilters } from './filters.js';
-import './upload-form.js';
+import { initUploadForm } from './upload-form.js';
 
-const renderGallery = (pictures) => renderPictures(pictures, openBigPicture);
+initUploadForm();
 
 getPictures()
   .then((pictures) => {
-    renderGallery(pictures);
+    const renderGallery = initGallery(pictures, openBigPicture);
     initFilters(pictures, renderGallery);
   })
   .catch(showGalleryError);

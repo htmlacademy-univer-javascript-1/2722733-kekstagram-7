@@ -1,43 +1,58 @@
-const inactiveElements = new Set();
-let previousFocus;
+let activeModal;
 
-const disableBackground = (modal) => {
-  let branch = modal;
+const isEscapeKey = (evt) => evt.key === 'Escape';
 
-  while (branch !== document.body) {
-    const parent = branch.parentElement;
-    for (const element of parent.children) {
-      if (element !== branch && !element.inert) {
-        element.inert = true;
-        inactiveElements.add(element);
-      }
-    }
-    branch = parent;
+const onDocumentKeydown = (evt) => {
+  if (isEscapeKey(evt) && !activeModal.textInputs.includes(evt.target)) {
+    evt.preventDefault();
+    activeModal.close();
   }
 };
 
-const showModal = (modal) => {
-  previousFocus = document.activeElement;
-  modal.classList.remove('hidden');
+const onDocumentFocus = (evt) => {
+  if (!activeModal.element.contains(evt.target)) {
+    activeModal.button.focus();
+  }
+};
+
+const onCloseButtonClick = () => activeModal.close();
+
+const addModalListeners = () => {
   document.body.classList.add('modal-open');
-  disableBackground(modal);
-  modal.tabIndex = -1;
-  modal.focus({ preventScroll: true });
+  document.addEventListener('keydown', onDocumentKeydown);
+  document.addEventListener('focus', onDocumentFocus, true);
 };
 
-const hideModal = (modal) => {
-  modal.classList.add('hidden');
+const removeModalListeners = () => {
+  document.removeEventListener('keydown', onDocumentKeydown);
+  document.removeEventListener('focus', onDocumentFocus, true);
   document.body.classList.remove('modal-open');
-  inactiveElements.forEach((element) => {
-    element.inert = false;
-  });
-  inactiveElements.clear();
-  if (previousFocus && previousFocus.isConnected) {
-    previousFocus.focus({ preventScroll: true });
-  }
-  previousFocus = undefined;
 };
 
-const isEscapeKey = (evt) => evt.key === 'Escape' && !evt.defaultPrevented;
+const openModal = (element, button, onClose, textInputs = []) => {
+  const previousModal = activeModal;
+  const previousFocus = document.activeElement;
 
-export { showModal, hideModal, isEscapeKey };
+  const close = () => {
+    button.removeEventListener('click', onCloseButtonClick);
+    element.classList.add('hidden');
+    activeModal = previousModal;
+    if (!activeModal) {
+      removeModalListeners();
+    }
+    onClose();
+    previousFocus.focus();
+  };
+
+  if (!previousModal) {
+    addModalListeners();
+  }
+  activeModal = { element, button, textInputs, close };
+  element.classList.remove('hidden');
+  element.scrollTop = 0;
+  button.addEventListener('click', onCloseButtonClick);
+  button.focus();
+  return close;
+};
+
+export { openModal };

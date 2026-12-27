@@ -191,6 +191,10 @@ main {
       grid-template-columns: repeat(7, 1fr);
 }
 
+.pictures__list {
+  display: contents;
+}
+
 .picture {
   position: relative;
   line-height: 0;

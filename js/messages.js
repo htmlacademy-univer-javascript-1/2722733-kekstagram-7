@@ -1,9 +1,17 @@
-import { isEscapeKey } from './modal.js';
+import { openModal } from './modal.js';
 import { picturesContainer } from './pictures.js';
 
-const errorTemplate = document.querySelector('#error').content.firstElementChild;
-const successTemplate = document.querySelector('#success').content.firstElementChild;
-const uploadTemplates = { error: errorTemplate, success: successTemplate };
+const createMessage = (type) => {
+  const template = document.querySelector(`#${type}`).content;
+  const element = template.firstElementChild.cloneNode(true);
+  const button = element.querySelector(`.${type}__button`);
+  return { element, button };
+};
+
+const messages = {
+  error: createMessage('error'),
+  success: createMessage('success'),
+};
 
 const showGalleryError = () => {
   const message = document.createElement('p');
@@ -14,44 +22,22 @@ const showGalleryError = () => {
 };
 
 const showUploadMessage = (type) => {
-  const message = uploadTemplates[type].cloneNode(true);
-  const button = message.querySelector(`.${type}__button`);
-  const title = message.querySelector(`.${type}__title`);
-  const previousFocus = document.activeElement;
-  title.id = `upload-${type}-title`;
-  message.setAttribute('role', 'dialog');
-  message.setAttribute('aria-modal', 'true');
-  message.setAttribute('aria-labelledby', title.id);
-
-  const close = () => {
-    document.removeEventListener('keydown', onKeydown, true);
-    message.remove();
-    if (previousFocus && !previousFocus.closest('.hidden')) {
-      previousFocus.focus();
-    }
-  };
-
-  function onKeydown (evt) {
-    if (isEscapeKey(evt)) {
-      evt.preventDefault();
-      evt.stopPropagation();
-      close();
-    }
-    if (evt.key === 'Tab') {
-      evt.preventDefault();
-      button.focus();
-    }
-  }
+  const { element, button } = messages[type];
 
   const onMessageClick = (evt) => {
-    if (evt.target === message || evt.target === button) {
-      close();
+    if (evt.target === element) {
+      button.click();
     }
   };
-  message.addEventListener('click', onMessageClick);
-  document.addEventListener('keydown', onKeydown, true);
-  document.body.append(message);
-  button.focus();
+
+  const onMessageClose = () => {
+    element.removeEventListener('click', onMessageClick);
+    element.remove();
+  };
+
+  document.body.append(element);
+  openModal(element, button, onMessageClose);
+  element.addEventListener('click', onMessageClick);
 };
 
 export { showGalleryError, showUploadMessage };

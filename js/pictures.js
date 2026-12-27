@@ -1,10 +1,7 @@
 const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
-const picturesContainer = document.querySelector('.pictures');
-const thumbnails = new WeakMap();
+const picturesContainer = document.querySelector('.pictures__list');
 
-let visibleThumbnails = [];
-
-const createPictureElement = (picture, onPictureClick) => {
+const createPictureElement = (picture) => {
   const element = pictureTemplate.cloneNode(true);
   const image = element.querySelector('.picture__img');
 
@@ -14,25 +11,36 @@ const createPictureElement = (picture, onPictureClick) => {
   element.querySelector('.picture__likes').textContent = picture.likes;
   element.querySelector('.picture__comments').textContent = picture.comments.length;
 
-  const onThumbnailClick = (evt) => {
-    evt.preventDefault();
-    onPictureClick(picture);
-  };
-
-  element.addEventListener('click', onThumbnailClick);
   return element;
 };
 
-const renderPictures = (pictures, onPictureClick) => {
-  visibleThumbnails.forEach((thumbnail) => thumbnail.remove());
-  visibleThumbnails = pictures.map((picture) => {
-    if (!thumbnails.has(picture)) {
-      thumbnails.set(picture, createPictureElement(picture, onPictureClick));
-    }
-    return thumbnails.get(picture);
+const initGallery = (pictures, onPictureClick) => {
+  const thumbnails = {};
+
+  pictures.forEach((picture) => {
+    thumbnails[picture.id] = { picture, element: createPictureElement(picture) };
   });
 
-  picturesContainer.append(...visibleThumbnails);
+  const onGalleryClick = (evt) => {
+    const thumbnail = evt.target.closest('.picture');
+    if (thumbnail) {
+      evt.preventDefault();
+      onPictureClick(thumbnails[thumbnail.dataset.id].picture);
+    }
+  };
+
+  const renderPictures = (filteredPictures) => {
+    const fragment = document.createDocumentFragment();
+    picturesContainer.textContent = '';
+    filteredPictures.forEach((picture) => {
+      fragment.append(thumbnails[picture.id].element);
+    });
+    picturesContainer.append(fragment);
+  };
+
+  picturesContainer.addEventListener('click', onGalleryClick);
+  renderPictures(pictures);
+  return renderPictures;
 };
 
-export { picturesContainer, renderPictures };
+export { picturesContainer, initGallery };

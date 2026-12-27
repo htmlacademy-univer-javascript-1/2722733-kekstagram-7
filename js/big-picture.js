@@ -1,4 +1,4 @@
-import { hideModal, isEscapeKey, showModal } from './modal.js';
+import { openModal } from './modal.js';
 
 const COMMENTS_STEP = 5;
 const AVATAR_SIZE = 35;
@@ -9,7 +9,6 @@ const likesCount = bigPicture.querySelector('.likes-count');
 const commentsCount = bigPicture.querySelector('.comments-count');
 const socialComments = bigPicture.querySelector('.social__comments');
 const socialCaption = bigPicture.querySelector('.social__caption');
-const commentCount = bigPicture.querySelector('.social__comment-count');
 const shownCount = bigPicture.querySelector('.social__comment-shown-count');
 const commentsLoader = bigPicture.querySelector('.comments-loader');
 const closeButton = bigPicture.querySelector('.big-picture__cancel');
@@ -55,22 +54,11 @@ const onCommentsLoaderClick = () => {
   renderNextComments();
 };
 
-const onDocumentKeydown = (evt) => {
-  if (isEscapeKey(evt)) {
-    closeBigPicture();
-  }
-};
-
-const onCloseButtonClick = () => {
-  closeBigPicture();
-};
-
-function closeBigPicture () {
-  hideModal(bigPicture);
-  document.removeEventListener('keydown', onDocumentKeydown);
-  closeButton.removeEventListener('click', onCloseButtonClick);
+const onBigPictureClose = () => {
   commentsLoader.removeEventListener('click', onCommentsLoaderClick);
-}
+  currentComments = [];
+  shownComments = 0;
+};
 
 const renderBigPicture = (picture) => {
   bigPictureImg.src = picture.url;
@@ -79,20 +67,16 @@ const renderBigPicture = (picture) => {
   socialCaption.textContent = picture.description;
 
   currentComments = picture.comments;
-  shownComments = 0;
   socialComments.textContent = '';
   commentsCount.textContent = picture.comments.length;
 
-  commentCount.classList.remove('hidden');
   renderNextComments();
 };
 
 const openBigPicture = (picture) => {
   renderBigPicture(picture);
-  showModal(bigPicture);
+  openModal(bigPicture, closeButton, onBigPictureClose);
   commentsLoader.addEventListener('click', onCommentsLoaderClick);
-  document.addEventListener('keydown', onDocumentKeydown);
-  closeButton.addEventListener('click', onCloseButtonClick);
 };
 
 export { openBigPicture };
